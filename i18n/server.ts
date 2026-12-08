@@ -23,7 +23,12 @@ export const getLocaleOnServer = (): Locale => {
     languages = new Negotiator({ headers: negotiatorHeaders }).languages()
   }
 
-  // match locale
-  const matchedLocale = match(languages, locales, i18n.defaultLocale) as Locale
-  return matchedLocale
+  // match locale（某些客户端不带 Accept-Language，negotiator 会返回 ['*']，
+  // 直接传给 localematcher 会抛 RangeError，这里兜底到默认语言）
+  try {
+    return match(languages, locales, i18n.defaultLocale) as Locale
+  }
+  catch {
+    return i18n.defaultLocale
+  }
 }
